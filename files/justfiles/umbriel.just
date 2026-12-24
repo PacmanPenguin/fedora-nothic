@@ -1,4 +1,4 @@
-# Helpers for Umbriel, the second compositor this image ships next to niri.
+# Helpers for Umbriel, the default compositor this image ships next to niri.
 #
 # Imported into /usr/share/ublue-os/just/60-custom.just by the justfiles
 # module, so these show up as `ujust <recipe>`.

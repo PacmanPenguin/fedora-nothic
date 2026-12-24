@@ -18,9 +18,10 @@
 # The picker label, which is the session file's `Name=` field rather than its
 # file name: `noctalia-greeter sessions` prints "Niri" and "Umbriel" on this
 # image. Both compositors install a /usr/share/wayland-sessions/*.desktop file,
-# so this line is what keeps niri the default. Choosing Umbriel at login
-# overrides it from then on, because the greeter remembers your last session.
-default = "Niri"
+# so this line is what makes Umbriel the default. It is an admin setting and
+# wins over the login screen's last-session choice in sync.toml; change this
+# line (or the copy in /var on an existing machine) to change the default.
+default = "Umbriel"
 
 [output]
 # Manual UI scale, applied to every output. The greeter itself is the compositor

@@ -7,7 +7,7 @@
 #   noctalia, noctalia-greeter   the shell and the login greeter
 #                                (20-noctalia.yml, 10-niri.yml)
 #   umbriel + its -bash-, -fish- and -zsh-completion subpackages
-#                                the second compositor (15-umbriel.yml)
+#                                the default compositor (15-umbriel.yml)
 #   xdg-desktop-portal-umbriel   its portal backend (pulled by umbriel)
 #   ghostty-terminfo             the xterm-ghostty terminfo entry, which monstar
 #                                1.0.1 still sets for child shells (30-apps.yml)

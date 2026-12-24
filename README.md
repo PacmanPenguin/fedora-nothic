@@ -3,13 +3,13 @@
 A personal [Fedora Atomic](https://fedoraproject.org/atomic-desktops/) image, built with
 [BlueBuild](https://blue-build.org/) on top of Universal Blue's desktop-less base image.
 
-It is a **niri + Noctalia** desktop instead of GNOME or KDE, with a second
-compositor available as an alternative session:
+It is an **Umbriel + Noctalia** desktop instead of GNOME or KDE, with niri
+available as an alternative session:
 
 | Piece | What it is | Where it comes from |
 | --- | --- | --- |
-| [niri](https://github.com/niri-wm/niri) | scrollable-tiling Wayland compositor (the "WM"), and the default session | Fedora repos |
-| [Umbriel](https://github.com/noctalia-dev/umbriel) | second compositor, from the Noctalia developers, offered as an extra session | Terra, as `umbriel` |
+| [niri](https://github.com/niri-wm/niri) | scrollable-tiling Wayland compositor (the "WM"), offered as the alternative session | Fedora repos |
+| [Umbriel](https://github.com/noctalia-dev/umbriel) | the default compositor, from the Noctalia developers, with blur, shadows and animations | Terra, as `umbriel` |
 | [Noctalia](https://github.com/noctalia-dev/noctalia) | the shell: bar, launcher, notifications, lock screen, wallpaper, control centre, OSDs | Fedora repos (45+) |
 | [noctalia-greeter](https://github.com/noctalia-dev/noctalia-greeter) | the graphical login screen, matched to Noctalia | [Terra](https://terrapkg.com) |
 | [monstar](https://github.com/rockorager/monstar) | the primary terminal - a native Wayland client built on libghostty | upstream release tarball |
@@ -41,7 +41,7 @@ recipes/
     00-base.yml              # graphics, audio, network, fonts, CLI plumbing
     05-terra.yml             # the Terra package repository
     10-niri.yml              # niri, greetd + noctalia-greeter, portals, XWayland
-    15-umbriel.yml           # Umbriel, the second compositor (from Terra)
+    15-umbriel.yml           # Umbriel, the default compositor (from Terra)
     20-noctalia.yml          # Noctalia + its runtime dependencies
     30-apps.yml              # terminals, launcher, file manager, media
     40-devtools.yml          # mise + dev CLI tools
@@ -56,7 +56,7 @@ files/
     etc/xdg/umbriel/config.toml  # the Umbriel configuration (system default)
     etc/xdg/xdg-desktop-portal/niri-portals.conf  # file choosers come from gtk, not gnome
     etc/greetd/config.toml   # login manager configuration
-    var/lib/noctalia-greeter/greeter.toml  # keeps niri the default session
+    var/lib/noctalia-greeter/greeter.toml  # keeps Umbriel the default session
     etc/default/useradd      # SHELL=/usr/bin/fish for accounts created later
     etc/skel/.config/...     # defaults for newly created users
     usr/lib/tmpfiles.d/      # the greeter's state directory
@@ -256,10 +256,13 @@ download the `fedora-nothic-anaconda-iso` artifact. Flash it with
 
 ## Using it
 
-Log in at the noctalia-greeter screen, pick the niri session, and Noctalia starts
-with the compositor.
+Log in at the noctalia-greeter screen; Umbriel is the default session, and
+Noctalia starts with the compositor. Pick Niri at login for the alternative
+session.
 
-The most important key bindings (`Mod` is Super):
+The default Umbriel session has its own key bindings, listed under "Choosing a
+compositor" below; `Mod+Shift+Slash` opens its cheatsheet. For the niri session,
+the most important bindings (`Mod` is Super) are:
 
 | Binding | Action |
 | --- | --- |
@@ -276,7 +279,7 @@ The most important key bindings (`Mod` is Super):
 | `Mod+Shift+Slash` | niri's built-in hotkey overlay |
 | `Mod+Shift+E` | leave the session |
 
-### Navigating niri, coming from a floating desktop
+### Navigating the niri session, coming from a floating desktop
 
 If you are coming from KDE Plasma, GNOME or Windows, the first thing to
 internalise is that **nothing overlaps**. Windows sit side by side in a
@@ -488,7 +491,7 @@ straightforward form.
 
 ### Choosing a compositor
 
-The image ships **two** sessions and niri is the default one.
+The image ships **two** sessions and Umbriel is the default one.
 
 Both compositors install a session file, which is the only thing that puts them
 in the greeter's picker: Fedora's niri package ships
@@ -499,14 +502,17 @@ session file's `Name=` field, which is why `noctalia-greeter sessions` prints
 
 Which one you get by default is set in
 `files/system/var/lib/noctalia-greeter/greeter.toml`, which the image installs
-with `[session] default = "Niri"`. Choosing Umbriel once overrides that from then
-on, because the greeter remembers your last session in `sync.toml`. To change the
-baked-in default, edit that one line - the value is the picker label, so `Niri`
-and `Umbriel`.
+with `[session] default = "Umbriel"`. This is an admin setting and wins over the
+login screen's last-session choice in `sync.toml`; to change the default, edit
+that line - the value is the picker label, so `Umbriel` and `Niri`.
+
+`greeter.toml` lives under `/var`, which image updates do not replace: on an
+existing machine, change `default` in `/var/lib/noctalia-greeter/greeter.toml`
+to get the new default.
 
 **Umbriel** is a scrollable/dwindle/master-layout compositor with blur, shadows
 and animations, from the same developers as Noctalia, built on wlroots and its
-own scene graph. Two things are worth knowing before you pick it:
+own scene graph. Two things are worth knowing about it:
 
 * It comes from **Terra**, as `umbriel` 1.0.0: the first tagged release. The
   image also installs its bash, fish and zsh completion subpackages. Nothing is
@@ -1108,11 +1114,11 @@ for it.
   correctly absent, not broken. If greetd exits immediately with a message about
   a missing session wrapper, the file it names is the one in
   `files/system/etc/greetd/config.toml`.
-* **The greeter appears, then the session dies back to it**: that is niri
-  starting and failing. `journalctl -b -u greetd` shows the session's output,
-  including niri's own errors. The most common cause is a broken
+* **The greeter appears, then the session dies back to it**: the compositor
+  started and failed. `journalctl -b -u greetd` shows the session's output,
+  including the compositor's errors. For niri the most common cause is a broken
   `/etc/niri/config.kdl`, which `niri validate -c /etc/niri/config.kdl`
-  diagnoses.
+  diagnoses; for Umbriel, `umbriel config validate -c /etc/xdg/umbriel/config.toml`.
 * **niri starts with an error / ignores the config**: `ujust niri-validate`
   (or `niri validate -c /etc/niri/config.kdl`) prints the parse errors.
 * **`bluebuild build` fails in WSL2 with `remount /, flags: 0x44000: invalid argument`**:
@@ -1298,9 +1304,9 @@ Nothing below requires touching more than one or two files.
 | --- | --- | --- |
 | Base is Universal Blue's desktop-less image, pinned to Fedora 45 | `base-image` / `image-version` in both recipes | Bump `image-version`; see "Move to the next Fedora release" under Customising |
 | Image names are `fedora-nothic` and `fedora-nothic-nvidia` | `name:` in both recipes, `matrix.recipe` in `build.yml`, `matrix.image` in `build-disk.yml` | Rename in all four places, plus the cosmetic fields in `60-system.yml` |
-| Greeter is **noctalia-greeter**, from Terra | `files/system/etc/greetd/config.toml` + the `greetd`/`noctalia-greeter` entries in `10-niri.yml` | Point `command` at `tuigreet` instead (install it first), or at `/usr/bin/niri-session` for autologin-style direct start |
+| Greeter is **noctalia-greeter**, from Terra | `files/system/etc/greetd/config.toml` + the `greetd`/`noctalia-greeter` entries in `10-niri.yml` | Point `command` at `tuigreet` instead (install it first), or at `/usr/bin/start-umbriel` for autologin-style direct start |
 | Terminal is **monstar**, from the upstream release tarball, on `Mod+T`, with **foot** as the fallback on `Mod+Shift+T` | `30-apps.yml` (the script module at the end) + the `Mod+T` / `Mod+Shift+T` binds in `niri/config.kdl` | Swap the binds, or replace the pinned tarball with another terminal |
-| There are **two sessions**: niri (the default) and Umbriel | `15-umbriel.yml` installs Terra's `umbriel`, `files/system/var/lib/noctalia-greeter/greeter.toml` sets the default, and both install a `/usr/share/wayland-sessions/*.desktop` | Change the `default` line in that file, or drop the umbriel module |
+| There are **two sessions**: Umbriel (the default) and niri | `15-umbriel.yml` installs Terra's `umbriel`, `files/system/var/lib/noctalia-greeter/greeter.toml` sets the default, and both install a `/usr/share/wayland-sessions/*.desktop` | Change the `default` line in that file, or drop the umbriel module |
 | Umbriel has a **working default configuration** at `/etc/xdg/umbriel/config.toml` (it autostarts Noctalia and rebinds the terminal keys to monstar and foot) | `files/system/etc/xdg/umbriel/config.toml`, found through `XDG_CONFIG_DIRS`, including the packaged `/usr/share/umbriel/config.toml` | Delete that file to fall back to the packaged example, which starts nothing and expects kitty |
 | Launcher is Noctalia's built-in one, with `fuzzel` kept as a fallback | the `Mod+D` / `Mod+Space` binds in `niri/config.kdl` | Point those binds at `fuzzel` instead |
 | File manager is Luciole, media is mpv, images are imv | `30-apps.yml` | Drop them for Flatpaks if you want a much smaller image; the section above lists what to add for the things a GNOME or KDE desktop would have provided |
@@ -1349,7 +1355,7 @@ bluebuild validate recipes/recipe-nvidia.yml
 command -v noctalia-greeter-session
 systemctl cat greetd.service | grep -A1 '\[Install\]'
 
-# both sessions are offered, and niri is the one the image defaults to
+# both sessions are offered, and Umbriel is the one the image defaults to
 noctalia-greeter sessions          # expect Niri and Umbriel
 grep -A1 '^\[session\]' /var/lib/noctalia-greeter/greeter.toml
 umbriel --version                  # the compositor runs, even without a session

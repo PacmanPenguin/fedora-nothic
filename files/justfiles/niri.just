@@ -1,4 +1,4 @@
-# Helpers for this image's niri + Noctalia desktop.
+# Helpers for this image's niri session and general desktop.
 #
 # The justfiles module imports this file into
 # /usr/share/ublue-os/just/60-custom.just, which is what makes these show up

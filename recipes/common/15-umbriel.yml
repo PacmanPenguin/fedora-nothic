@@ -1,13 +1,14 @@
 ---
 # yaml-language-server: $schema=https://schema.blue-build.org/module-list-v1.json
 #
-# Umbriel (https://github.com/noctalia-dev/umbriel) - a second Wayland
-# compositor, from the same people as Noctalia, alongside niri.
+# Umbriel (https://github.com/noctalia-dev/umbriel) - the default Wayland
+# compositor, from the same people as Noctalia, with niri offered as the
+# alternative session.
 #
-# niri stays the default session. Both compositors install a
+# Umbriel is the default session. Both compositors install a
 # /usr/share/wayland-sessions/*.desktop file, which is what puts them in the
 # greeter's picker, and files/system/var/lib/noctalia-greeter/greeter.toml names
-# Niri as the default one. Pick Umbriel at login and the greeter remembers it.
+# Umbriel as the default one. Change that line to make Niri the default.
 #
 # Terra carries the stable release as `umbriel` 1.0.0. The package installs
 # /usr/bin/umbriel, /usr/bin/start-umbriel,
