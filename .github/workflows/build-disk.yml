@@ -38,7 +38,7 @@ jobs:
         # !! Keep in sync with the `name:` fields of the recipes
         image:
           - fedora-nothic
-          - fedora-nothic-nvidia
+          # - fedora-nothic-nvidia
         disk-type:
           - qcow2
           - anaconda-iso
